@@ -812,3 +812,78 @@ h1.name {
     width: 14px;
     height: 14px;
 }
+/* bio row: Resume text button first, then a vertical line separator,
+     then icon-only buttons (GitHub / LinkedIn / Email) with no labels */
+.icon-sep {
+    align-self: center;
+    width: 0;
+    height: 21px;
+    border-left: 1px solid #3c3c3c;
+    margin: 0 2px;
+}
+.icon-btn.icon-only {
+    padding: 4px 6px;
+    justify-content: center;
+}
+/* profile-section and Let's Connect buttons share the gradient
+     treatment. On hover ONLY the background changes, and it changes
+     more strongly than before: the text/icon colour, the border and
+     the shadow all stay exactly at their resting values. */
+.profile .icon-btn,
+.connect-links .icon-btn {
+    background: linear-gradient(180deg, #2b2b2b 0%, #131313 100%);
+    border-color: #3c3c3c;
+    transition: background 0.25s ease;
+}
+.profile .icon-btn:hover,
+.connect-links .icon-btn:hover {
+    background: linear-gradient(180deg, #4d4d4d 0%, #242424 100%);
+}
+
+/* ---- Currently pill ----
+     One short line under the bio, between the bio paragraph and the
+     meta line: what Maaz is working on right now. Set apart from the
+     bio body as a subtle pill, very dark grey fill, a 1px dashed
+     border in the guide-line grey, sharp corners to match the
+     buttons, a small static green dot, the label dim and the
+     project name brighter. Wraps inside the pill on narrow screens
+     rather than overflowing. */
+.currently-line {
+    margin: 12px 0 0;
+}
+.currently-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 7px;
+    max-width: 100%;
+    background: #101010;
+    border: 1px dashed var(--guide-line);
+    border-radius: 0;
+    padding: 3px 10px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+}
+.currently-asterisk {
+    font-family: var(--font-handrawn), cursive;
+    font-size: 26px;
+    line-height: 1;
+    color: #a9a9b1;
+    flex: 0 0 auto;
+    transform: rotate(-8deg) translateY(3px);
+}
+.currently-label,
+.currently-project {
+    line-height: 1;
+}
+.currently-label {
+    color: #8b8b93;
+}
+.currently-project {
+    color: #e4e4e7;
+    font-weight: 600;
+}
+
