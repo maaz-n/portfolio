@@ -2282,3 +2282,44 @@ footer time {
         clip-path: none !important;
     }
 }
+/* Panelo contribution chart tokens. The chart reads standard shadcn color
+   vars (--card, --muted, --foreground, --ring, …) which this project never
+   had; map them to --cc-* vars scoped to the chart wrapper only, so the
+   site's own --muted/--card tokens outside the chart stay untouched.
+   Values match the site palette (--green accent is passed as a prop). */
+@theme inline {
+    --color-background: var(--cc-background);
+    --color-foreground: var(--cc-foreground);
+    --color-card: var(--cc-card);
+    --color-card-foreground: var(--cc-foreground);
+    --color-muted: var(--cc-muted);
+    --color-muted-foreground: var(--cc-muted-fg);
+    --color-accent: var(--cc-accent);
+    --color-accent-foreground: var(--cc-foreground);
+    --color-border: var(--cc-border);
+    --color-input: var(--cc-border);
+    --color-ring: var(--cc-ring);
+    --color-destructive: var(--cc-destructive);
+}
+.cc-scope {
+    --cc-background: #000000;
+    --cc-foreground: #fafafa;
+    --cc-card: #0a0a0a;
+    --cc-muted: #141414;
+    --cc-muted-fg: #a1a1aa;
+    --cc-accent: #1c1c1f;
+    --cc-border: #26262b;
+    --cc-ring: #52525b;
+    --cc-destructive: #e5534b;
+    --foreground: #fafafa;
+    --tone-green-solid: #7cbc54;
+    color: var(--cc-foreground);
+}
+.cc-scope button {
+    min-height: 24px;
+}
+.cc-scope .view-btn {
+    flex: 0 0 auto;
+    height: auto;
+}
+
