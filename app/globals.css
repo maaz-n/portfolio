@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+/* Design tokens and component styles ported from the approved mockup.
+   Tailwind handles layout utilities in JSX; the exact, tuned visual
+   language (guide lines, spec rows, annotations) lives here as plain
+   CSS so it stays pixel-faithful and easy to tweak in one place. */
+
+button,
+[role="button"],
+select,
+summary,
+input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+}
+:root {
+    --bg: #000000;
+    --card: #0a0a0a;
+    --card-2: #111111;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --faint: #71717a;
+    --line: #1e1e1e;
+    --line-hover: #3f3f46;
+    --green: #7cbc54;
+    --red: #e5534b;
+    --guide-line: rgba(255, 255, 255, 0.38);
+    --font-sans: var(--font-jakarta), system-ui, sans-serif;
+    --font-serif: var(--font-instrument), Georgia, "Times New Roman", serif;
+    --success: oklch(0.52 0.13 150);
+    --success-solid: oklch(0.53 0.15 150);
+    --success-foreground: oklch(0.985 0 0);
+    --warning: oklch(0.55 0.12 75);
+    --warning-solid: oklch(0.76 0.15 75);
+    --warning-foreground: oklch(0.25 0.04 75);
+    --info: oklch(0.52 0.15 245);
+    --info-solid: oklch(0.52 0.16 245);
+    --info-foreground: oklch(0.985 0 0);
+    --tone-violet-bg: oklch(0.959 0.024 304.5);
+    --tone-violet-border: oklch(0.916 0.046 300.7);
+    --tone-violet-fg: oklch(0.405 0.227 284);
+    --tone-violet-solid: oklch(0.678 0.183 295.7);
+    --tone-green-bg: oklch(0.956 0.04 153.1);
+    --tone-green-border: oklch(0.927 0.064 153.2);
+    --tone-green-fg: oklch(0.414 0.092 159.4);
+    --tone-green-solid: oklch(0.718 0.165 158.1);
+    --tone-blue-bg: oklch(0.947 0.025 263.3);
+    --tone-blue-border: oklch(0.919 0.039 261.5);
+    --tone-blue-fg: oklch(0.373 0.124 261.7);
+    --tone-blue-solid: oklch(0.616 0.185 261.2);
+    --tone-cyan-bg: oklch(0.951 0.029 218.2);
+    --tone-cyan-border: oklch(0.92 0.046 217);
+    --tone-cyan-fg: oklch(0.435 0.078 222.9);
+    --tone-cyan-solid: oklch(0.655 0.121 222.8);
+    --tone-orange-bg: oklch(0.958 0.025 61.7);
+    --tone-orange-border: oklch(0.925 0.046 60.9);
+    --tone-orange-fg: oklch(0.408 0.106 50.9);
+    --tone-orange-solid: oklch(0.757 0.163 55.1);
+    --tone-yellow-bg: oklch(0.964 0.052 92.9);
+    --tone-yellow-border: oklch(0.942 0.082 92.3);
+    --tone-yellow-fg: oklch(0.465 0.095 87.2);
+    --tone-yellow-solid: oklch(0.763 0.157 84.4);
+    --hairline: oklch(0.952 0.003 264.5);
+    --ai-from: oklch(0.646 0.136 3.5);
+    --ai-to: oklch(0.62 0.171 259.4);
+}
+* {
+    box-sizing: border-box;
+}
+html {
+    scroll-padding-top: 64px;
+}
+/* vertical guide lines at the edges of the centred column, dashed.
+     They span the full document height (absolute, not fixed) and draw
+     once on page load (the vline-draw animation below), then stay fully
+     drawn and static, they do not move with the scroll. Only the
+     horizontal section lines are scroll-driven. */
+body::before,
+body::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    background: none;
+    border-left: 1px dashed var(--guide-line);
+    z-index: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+    -webkit-clip-path: inset(0 0 0 0);
+    animation: vline-draw 1.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
+    -webkit-animation: vline-draw 1.5s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s
+        both;
+}
+/* vertical lines draw ONCE on load, top to bottom, then stay fully
+     drawn and static, no scroll-driven drawing or trailing movement.
+     The horizontal section lines keep their scroll-driven behaviour. */
+@keyframes vline-draw {
+    from {
+        clip-path: inset(0 0 100% 0);
+        -webkit-clip-path: inset(0 0 100% 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+        -webkit-clip-path: inset(0 0 0 0);
+    }
+}
+body::before {
+    left: max(0px, calc(50% - 360px));
+}
+body::after {
+    right: max(0px, calc(50% - 360px));
+}
+html,
+body {
+    overflow-x: clip;
+    background: #000;
+}
+body {
+    position: relative;
+    margin: 0;
+    background: #000000;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    font-weight: 400;
+    font-optical-sizing: auto;
+}
+::selection {
+    background: #27272a;
+    color: #fff;
+}
+a {
+    color: var(--text);
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.ti-svg {
+    flex: 0 0 auto;
+    vertical-align: middle;
+    color: #e4e4e7;
+}
+.meta-item .ti-svg {
+    color: #d4d4d8;
+}
+
