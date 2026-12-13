@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env*.local
+next-env.d.ts
+
+*.tsbuildinfo
+PAGE_COPY.md
+PAGE_COPY_REWRITTEN.md
