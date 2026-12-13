@@ -1027,3 +1027,148 @@ h1.name {
      text end out to their tips). With no JS, or reduced motion, no
      class is ever added and the arrows simply sit there drawn. */
 
+/* experience, spec-sheet rows, in the style of the reference: a dim
+     label column on the left ("Name", "Role", "When", "Outcome") and
+     the value beside it in the page's normal type. No cards, no pills ,
+     the only separator between the client and independent groups is the
+     dashed splitter on .sec-group-label. Both groups use the exact same
+     row layout. */
+.exp-list {
+    padding: 0 2px;
+}
+/* Experience rows are links, but only the project name underlines */
+.exp-list a,
+.exp-list a:hover {
+    text-decoration: none;
+}
+/* values sit way over at the far right edge of the column, right-aligned,
+     like the reference, label dim on the left, value at the right edge,
+     with the whole middle as empty gap (justify-between feel) */
+.spec {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    column-gap: 20px;
+    row-gap: 9px;
+    margin: 0;
+    padding: 17px 0 19px;
+}
+.spec + .spec {
+    border-top: 1px dashed #222226;
+}
+.spec dt {
+    color: var(--faint);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.55;
+    padding-top: 3px;
+}
+.spec dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.6;
+    min-width: 0;
+    text-align: right;
+    justify-self: end;
+}
+.spec dd strong {
+    color: var(--text);
+    font-weight: 600;
+}
+.spec dd.spec-name {
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    padding-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+/* tiny project logo sitting just before the name in Experience ,
+     one fixed square for all three so the rows stay even and aligned.
+     The name's line-height is 1 so its text box is exactly the font
+     size, and both the logo and the text are centred on the same
+     centre line by the flex row's align-items:center, logo and name
+     perfectly symmetric with each other. */
+.spec-logo {
+    width: 19px;
+    height: 19px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex: 0 0 auto;
+    display: block;
+    align-self: center;
+}
+.spec dd.when {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    padding-top: 3px;
+}
+/* outcome values are full sentences, unlike the short spec values:
+     cap their measure so they wrap into a readable right-aligned block
+     instead of stretching the whole row width */
+.spec dd.outcome {
+    max-width: 46ch;
+}
+/* experience rows stay clickable (they open the live site) but carry
+     no floating preview any more, the preview now lives on Projects.
+     A subtle arrow signals the row is a link, but there is no reserved
+     gutter for it: at rest the values run all the way to the row's
+     right edge and the arrow sits hidden behind the project name
+     (opacity 0, nudged right, layered under the name). On hover the
+     name itself slides a little to the left, just enough to clear
+     the arrow's 22px box plus a small gap, and the arrow eases into
+     the space the name vacated, so it reads as if it was hiding
+     behind the link all along. The arrow's box is exactly the name's
+     line box (top = the row's top padding, height = the name's 21px
+     × 1.2 line-height) and centres the glyph inside it, so the arrow
+     lands on the name's own line, immediately after it. */
+.spec[data-live] {
+    border-radius: 10px;
+    transition: background 0.25s ease;
+    position: relative;
+}
+.spec[data-live]:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+.spec dd.spec-name {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.spec[data-live]:hover dd.spec-name,
+.spec[data-live]:focus-visible dd.spec-name {
+    transform: translateX(-26px);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: #52525b;
+}
+.spec-ext {
+    position: absolute;
+    top: 17px;
+    right: 0;
+    z-index: 0;
+    width: 22px;
+    height: 23px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    opacity: 0;
+    transform: translateX(9px);
+    transition:
+        opacity 0.22s ease,
+        transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+    pointer-events: none;
+}
+.spec[data-live]:hover .spec-ext,
+.spec[data-live]:focus-visible .spec-ext {
+    opacity: 0.85;
+    transform: translate(0, 0);
+}
+
