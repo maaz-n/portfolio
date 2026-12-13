@@ -1830,3 +1830,233 @@ a.proj-preview:hover {
     letter-spacing: 0.01em;
 }
 
+/* setup, plain-text spec sheet: same language as Experience.
+     A dim label on the left in normal case, no uppercase, no letter-
+     spacing, and the tools on the right as one plain-text line.
+     No icons, no outer card, no pill backgrounds, no borders around
+     individual tools, no glows. The only separators are the dashed
+     lines between rows, matching the rest of the page. */
+/* The block spans the full width of the column, it is NOT narrowed
+     or centred. Labels sit at the far left edge and the tool lines at
+     the far right edge, so the middle of every row is one wide, empty
+     gap and the two columns read as far apart, the same far-right
+     value placement as the Experience rows. Each row's tools stay on
+     a single line (nowrap on desktop) so all four rows are the same
+     height and read as a symmetric list. */
+.setup-spec {
+    padding: 0 2px;
+}
+.setup-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 54px;
+    row-gap: 7px;
+    padding: 16px 0 18px;
+    align-items: baseline;
+}
+.setup-row + .setup-row {
+    border-top: 1px dashed #222226;
+}
+.setup-label {
+    color: var(--faint);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    line-height: 1.55;
+    text-align: left;
+    white-space: nowrap;
+}
+.setup-tools {
+    margin: 0;
+    color: #dcdce0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    text-align: right;
+}
+.setup-tools .sep {
+    color: var(--faint);
+    font-weight: 400;
+    padding: 0 2px;
+}
+@media (max-width: 720px) {
+    .setup-row {
+        column-gap: 40px;
+    }
+    .setup-tools {
+        font-size: 13px;
+    }
+}
+
+/* Let's Connect buttons: Email, LinkedIn and Resume in a single row,
+     spaced wider apart than the bio row, with a slight vertical
+     separator (the same .icon-sep as the bio link row) between each. */
+.connect-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 14px auto 0;
+}
+/* signature, lives in the footer's right-hand slot, where the live clock
+     used to sit, scaled down to fit that spot */
+.foot-sig {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    line-height: 0;
+}
+.foot-sig svg {
+    display: block;
+    width: 68px;
+    height: auto;
+    overflow: visible;
+}
+.foot-sig .sig-path {
+    fill: none;
+    stroke: rgba(212, 212, 216, 0.72);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.foot-sig.sig-pending .sig-path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+}
+/* The signature's paths are supplied pre-separated by the user and draw
+     in the EXACT order they appear in the SVG markup (sig-s1 first, sig-s24
+     last), one per-path CSS animation each: every stroke starts on the
+     delay the previous stroke's duration ends at, durations are scaled to
+     each stroke's real length, and the whole signature takes ~3.2s.
+     Timing: the FIRST stroke is ease-in only and the LAST stroke is
+     ease-out only; every stroke in between is linear. There is NO
+     ease-in-out anywhere, that made each stroke decelerate to a full
+     stop at its end and the next accelerate from zero, which read as a
+     stutter at every join. (pathLength="1000" on every path normalises
+     the dash maths, so dasharray/dashoffset 1000 works for all strokes.) */
+@keyframes sigDraw {
+    from {
+        stroke-dashoffset: 1000;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+.foot-sig.sig-play .sig-path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation-name: sigDraw;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+.foot-sig.sig-play .sig-s1 {
+    animation-duration: 0.087s;
+    animation-delay: 0s;
+    animation-timing-function: ease-in;
+}
+.foot-sig.sig-play .sig-s2 {
+    animation-duration: 0.038s;
+    animation-delay: 0.087s;
+}
+.foot-sig.sig-play .sig-s3 {
+    animation-duration: 0.052s;
+    animation-delay: 0.125s;
+}
+.foot-sig.sig-play .sig-s4 {
+    animation-duration: 0.076s;
+    animation-delay: 0.177s;
+}
+.foot-sig.sig-play .sig-s5 {
+    animation-duration: 0.132s;
+    animation-delay: 0.253s;
+}
+.foot-sig.sig-play .sig-s6 {
+    animation-duration: 0.158s;
+    animation-delay: 0.385s;
+}
+.foot-sig.sig-play .sig-s7 {
+    animation-duration: 0.248s;
+    animation-delay: 0.543s;
+}
+.foot-sig.sig-play .sig-s8 {
+    animation-duration: 0.265s;
+    animation-delay: 0.791s;
+}
+.foot-sig.sig-play .sig-s9 {
+    animation-duration: 0.276s;
+    animation-delay: 1.056s;
+}
+.foot-sig.sig-play .sig-s10 {
+    animation-duration: 0.472s;
+    animation-delay: 1.332s;
+}
+.foot-sig.sig-play .sig-s11 {
+    animation-duration: 0.079s;
+    animation-delay: 1.804s;
+}
+.foot-sig.sig-play .sig-s12 {
+    animation-duration: 0.095s;
+    animation-delay: 1.883s;
+}
+.foot-sig.sig-play .sig-s13 {
+    animation-duration: 0.058s;
+    animation-delay: 1.978s;
+}
+.foot-sig.sig-play .sig-s14 {
+    animation-duration: 0.048s;
+    animation-delay: 2.036s;
+}
+.foot-sig.sig-play .sig-s15 {
+    animation-duration: 0.03s;
+    animation-delay: 2.084s;
+}
+.foot-sig.sig-play .sig-s16 {
+    animation-duration: 0.087s;
+    animation-delay: 2.114s;
+}
+.foot-sig.sig-play .sig-s17 {
+    animation-duration: 0.058s;
+    animation-delay: 2.201s;
+}
+.foot-sig.sig-play .sig-s18 {
+    animation-duration: 0.04s;
+    animation-delay: 2.259s;
+}
+.foot-sig.sig-play .sig-s19 {
+    animation-duration: 0.03s;
+    animation-delay: 2.299s;
+}
+.foot-sig.sig-play .sig-s20 {
+    animation-duration: 0.054s;
+    animation-delay: 2.329s;
+}
+.foot-sig.sig-play .sig-s21 {
+    animation-duration: 0.072s;
+    animation-delay: 2.383s;
+}
+.foot-sig.sig-play .sig-s22 {
+    animation-duration: 0.063s;
+    animation-delay: 2.455s;
+}
+.foot-sig.sig-play .sig-s23 {
+    animation-duration: 0.225s;
+    animation-delay: 2.518s;
+}
+.foot-sig.sig-play .sig-s24 {
+    animation-duration: 0.457s;
+    animation-delay: 2.743s;
+    animation-timing-function: ease-out;
+}
+.foot-sig.sig-done .sig-path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 0;
+}
