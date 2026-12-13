@@ -158,8 +158,9 @@ export default function SceneShader() {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const gl = canvas.getContext("webgl", { antialias: false });
-    if (!gl) return; // fallback <img> behind stays visible
+    const context = canvas.getContext("webgl", { antialias: false });
+    if (!context) return; // fallback <img> behind stays visible
+    const gl: WebGLRenderingContext = context;
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type)!;
