@@ -83,8 +83,7 @@ export default function Bio() {
         <li>
           I&apos;m a{" "}
           <span className="sr-only">developer, student, and philomath</span>
-          <CycleChip />. I bring your imagination to real-life, and things I
-          just wanted to exist.
+          <CycleChip />. I ship software and build side projects for fun.
         </li>
         <li>I have a bad habit of paying too much attention to detail.</li>
       </ul>
