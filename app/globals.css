@@ -2060,3 +2060,114 @@ a.proj-preview:hover {
     stroke-dasharray: 1000;
     stroke-dashoffset: 0;
 }
+/* No border-top on the footer: the last section's own bottom border is the
+     single dashed separator above the footer. A footer border as well left an
+     empty dashed strip behind where the old signature section used to sit. */
+footer {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 20px 36px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--faint);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+}
+/* Bottom border for the footer: a single 1px dashed line in the
+     same --guide-line colour as the other section lines, sitting at
+     the very bottom edge of the footer and running full-bleed across
+     the full width of the page (100vw, centred on the footer), not
+     just the 720px column width. */
+footer::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    transform: translateX(-50%);
+    height: 0;
+    border-bottom: 1px dashed var(--guide-line);
+    pointer-events: none;
+}
+footer .quote {
+    font-family: var(--font-serif);
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+}
+footer time {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+    .spec {
+        grid-template-columns: 1fr;
+        row-gap: 3px;
+        padding: 15px 0 17px;
+    }
+    .spec-ext {
+        top: 15px;
+    }
+    /* on mobile the name is left-aligned at the row's left edge, so
+       there is nothing for it to slide away from, the arrow just
+       fades in at the right edge instead */
+    .spec[data-live]:hover dd.spec-name,
+    .spec[data-live]:focus-visible dd.spec-name {
+        transform: none;
+    }
+    .spec dt {
+        margin-top: 12px;
+    }
+    .spec dt:first-child {
+        margin-top: 0;
+    }
+    .spec dd {
+        text-align: left;
+        justify-self: start;
+    }
+    .proj {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 15px 0 17px;
+    }
+    .projects-wrap[data-view="grid"] {
+        grid-template-columns: 1fr;
+    }
+    .proj-preview .preview-body,
+    .proj-preview .preview-media {
+        aspect-ratio: 16/9;
+    }
+    .setup-row {
+        grid-template-columns: 1fr;
+        gap: 5px;
+        padding: 14px 0 15px;
+    }
+    .setup-label {
+        padding-top: 0;
+        text-align: left;
+    }
+    .setup-tools {
+        white-space: normal;
+        line-height: 1.75;
+        text-align: left;
+    }
+    footer {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+    }
+    .foot-sig {
+        justify-content: center;
+    }
+}
