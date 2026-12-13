@@ -1172,3 +1172,177 @@ h1.name {
     transform: translate(0, 0);
 }
 
+/* ---- cursor-following hover preview (Projects, List view) ----
+     One fixed card, moved only by JS transforms. The outer element is
+     positioned by the eased follow loop; the inner card owns the
+     enter/leave animation (fade, scale, a slight tilt from the follow
+     velocity), so the two never fight over the same transform. */
+.exp-preview {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: min(380px, 92vw);
+    z-index: 90;
+    pointer-events: none;
+    will-change: transform;
+}
+.exp-preview-card {
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: scale(0.88) rotate(var(--exp-tilt, 0deg)) translateY(10px);
+    transform-origin: 50% 100%;
+    transition:
+        opacity 0.28s ease,
+        transform 0.38s cubic-bezier(0.22, 0.9, 0.3, 1.15);
+}
+.exp-preview-media {
+    border-radius: 4px;
+}
+.exp-preview.on .exp-preview-card {
+    opacity: 1;
+    transform: scale(1) rotate(var(--exp-tilt, 0deg)) translateY(0);
+}
+.exp-preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-bottom: 1px solid #1e1e1e;
+    background: #111;
+}
+.exp-preview-bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #333;
+    display: block;
+    flex: 0 0 auto;
+}
+.exp-preview-bar i:nth-child(1) {
+    background: #3f3f46;
+}
+.exp-preview-bar .url {
+    margin-left: 6px;
+    flex: 1;
+    height: 17px;
+    border-radius: 99px;
+    background: #1c1c1c;
+    color: #a1a1aa;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.exp-preview-media {
+    position: relative;
+    aspect-ratio: 1919/998;
+    background: #0f0f0f;
+    overflow: hidden;
+}
+.exp-preview-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.exp-preview-media img.loaded {
+    opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .exp-preview {
+        display: none;
+    }
+    .spec-ext {
+        transition: none;
+    }
+    .spec dd.spec-name {
+        transition: none;
+    }
+}
+
+/* (contribution graph styles moved to the Panelo chart + .cc-scope below) */
+
+/* projects, list / grid switcher. One set of project rows, two layouts
+     driven entirely by data-view on .projects-wrap: list (the default) is
+     compact thumbnail rows separated by dashed lines, no card boxes; grid
+     reflows the same rows into two-column cards with the screenshot on
+     top. Screenshots, names, dates, descriptions, tech and links are the
+     same elements in both views, nothing is duplicated in the markup. */
+.proj-subrow {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.proj-subrow .view-toggle {
+    margin-left: auto;
+}
+.view-toggle {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 2px solid #3c3c3c;
+    border-radius: 0;
+    background: #0a0a0a;
+}
+.view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 3px 7px;
+    border: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: #c6c6cd;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.25s ease;
+}
+.view-btn .ti-svg {
+    width: 13px;
+    height: 13px;
+}
+.view-btn:hover {
+    background: #2e2e34;
+}
+.view-btn.is-active {
+    background: linear-gradient(180deg, #2b2b2b 0%, #131313 100%);
+    border-color: #3c3c3c;
+    color: var(--text);
+}
+.view-btn.is-active:hover {
+    background: linear-gradient(180deg, #4d4d4d 0%, #242424 100%);
+}
+.view-btn:focus-visible {
+    outline: 2px solid #52525b;
+    outline-offset: 2px;
+}
+.projects-wrap {
+    display: block;
+}
+.proj {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    padding: 14px 0 16px;
+}
