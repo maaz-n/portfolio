@@ -459,3 +459,110 @@ h2.sec > * {
 }
 
 /* ---- green dithering shader, upper bio ----
+     A sliding ordered-dither field in the portfolio green sits at the
+     very top of the profile. It is a block in normal flow, so it pushes
+     the avatar / name / bio down and gets real space of its own instead
+     of sitting behind the text. Towards its bottom it dissolves into
+     the page: the canvas itself fades in alpha, a masked backdrop-blur
+     strip softens the lower part, a black gradient melts it into the
+     background, and the whole block is masked to transparent at its
+     bottom edge, no hard line where the shader ends. */
+.bio-shader {
+    position: relative;
+    height: 138px;
+    margin: 0 -20px 26px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #000;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 44%,
+        rgba(0, 0, 0, 0.85) 64%,
+        rgba(0, 0, 0, 0.38) 84%,
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        #000 0%,
+        #000 44%,
+        rgba(0, 0, 0, 0.85) 64%,
+        rgba(0, 0, 0, 0.38) 84%,
+        transparent 100%
+    );
+}
+.bio-shader canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+/* cursor glow, a soft green light that follows the pointer (via
+     --gx/--gy set from JS) and sits between the canvas and the blur/fade
+     layers, so hovering reads as light falling on the dither field,
+     not just brighter dots. Opacity is driven by --hover-o so it fades
+     in/out with the same easing as the canvas influence. */
+.bio-shader::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        190px circle at var(--gx, 50%) var(--gy, 42%),
+        rgba(183, 227, 137, 0.2),
+        rgba(124, 188, 84, 0.07) 44%,
+        transparent 68%
+    );
+    opacity: var(--hover-o, 0);
+    transition: opacity 0.5s ease;
+    mix-blend-mode: screen;
+}
+.bio-shader-blur {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 74%;
+    z-index: 2;
+    pointer-events: none;
+    backdrop-filter: blur(7px) saturate(1.05);
+    -webkit-backdrop-filter: blur(7px) saturate(1.05);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 82%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 82%);
+}
+.bio-shader-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0) 0%,
+            rgba(0, 0, 0, 0) 32%,
+            rgba(0, 0, 0, 0.26) 60%,
+            rgba(0, 0, 0, 0.8) 88%,
+            #000 100%
+        ),
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.5),
+            rgba(0, 0, 0, 0) 16%,
+            rgba(0, 0, 0, 0) 84%,
+            rgba(0, 0, 0, 0.5)
+        );
+}
+@media (hover: none), (pointer: coarse) {
+    .bio-shader {
+        cursor: auto;
+    }
+}
+@media (max-width: 640px) {
+    .bio-shader {
+        height: 110px;
+        margin-bottom: 20px;
+    }
+}
+
