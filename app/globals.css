@@ -887,3 +887,143 @@ h1.name {
     font-weight: 600;
 }
 
+/* ---- Experience handwritten annotations ----
+     Handwritten notes in the side margins beside the Experience
+     rows. The words are REAL TEXT in the Delicious Handrawn font,
+     light grey, slightly tilted, selectable and screen-reader
+     readable; the only SVGs in either note are the user's supplied
+     arrow SVGs, recoloured light grey #8e8e96 so they read on the
+     black page, no traced text paths anywhere. Desktop only: below
+     1200px there is no side margin to hold them, so both notes are
+     hidden entirely. Only the ARROWS animate: when the Experience
+     section scrolls into view they draw in once, ~0.8s, from the
+     text end towards the tip (see the note-arrows rules below and
+     the small script that flips the classes); the text never moves.
+     LEFT, "real clients, real clinics" beside SmilePerks. The whole
+     note sits fully OUTSIDE the central column, in the left margin:
+     the real-text label on the left, then the user's 70x15 arrow at
+     its natural size with its tip flush with the note's right edge.
+     The note's right edge sits exactly ON the dashed guide line
+     (the job's left edge is 22px inside it: 20px section padding +
+     2px list padding), so the tip stops at the guide line without
+     crossing into the section body. Vertical: the SmilePerks Name
+     row is centred 31.4px below the job's top edge and the arrow's
+     tip sits ~7.4px down its 15px height, so top:24px puts the tip
+     dead on the Name row's centre. The note is anchored to the
+     SmilePerks job block (position:relative) so it always lines up
+     with that row.
+     RIGHT, "mine, and proud of them" beside Huddle + Scribly. One
+     shared real-text label in the right margin, and the user's
+     70x111 two-headed arrow fanning out from the SAME spot beside
+     the label, one tip up to the Huddle row, one down to the
+     Scribly row, both tips likewise stopping at the right guide
+     line. It is anchored to the Independent-work job block, which
+     holds both specs. */
+#work .job {
+    position: relative;
+}
+.proud-note,
+.own-note {
+    display: none;
+}
+@media (min-width: 1200px) {
+    .proud-note {
+        display: block;
+        position: absolute;
+        right: calc(100% + 22px);
+        top: 24px;
+        width: 238px;
+        height: 15px;
+        z-index: 3;
+        pointer-events: none;
+    }
+    .proud-arrow {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 70px;
+        height: 15px;
+        display: block;
+        overflow: visible;
+    }
+    .proud-text {
+        position: absolute;
+        right: 80px;
+        top: 50%;
+        width: 152px;
+        text-align: right;
+        transform: translateY(-50%) rotate(-3deg);
+        font-family: var(--font-handrawn), cursive;
+        font-size: 22px;
+        font-weight: 400;
+        line-height: 1.15;
+        color: #a9a9b1;
+    }
+    /* RIGHT note. The job's right edge sits 22px inside the right
+       guide line, and the arrows' tips sit at x=0 of the arrow SVG,
+       so the container's left edge is placed 22px OUTSIDE the job's
+       right edge: tips dead on the guide line, never inside the
+       column. The two supplied arrow paths are mapped onto this
+       96x254 canvas by a <g> transform in the markup (their source
+       tips at ~(0,7) and ~(0,103), convergence at (68.5,55), land
+       at (0,31), (0,222) and (92,127) here), so both shafts start
+       at the SAME point, 114px out from the job's edge, beside the
+       shared label whose centre sits at the same height. Vertical:
+       the Huddle Name row centres 31.4px below the job's top (same
+       maths as SmilePerks) and the Scribly Name row centres ~222px
+       below it (one full spec, ~190px, plus its own 31.4px), so the
+       shared start point at y=127 sits midway between the tips. */
+    .own-note {
+        display: block;
+        position: absolute;
+        left: calc(100% + 22px);
+        top: 0;
+        width: 232px;
+        height: 254px;
+        z-index: 3;
+        pointer-events: none;
+    }
+    .own-arrows {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 96px;
+        height: 254px;
+        overflow: visible;
+    }
+    .own-text {
+        position: absolute;
+        left: 102px;
+        top: 99px;
+        width: 128px;
+        font-family: var(--font-handrawn), cursive;
+        font-size: 24px;
+        font-weight: 400;
+        line-height: 1.15;
+        color: #a9a9b1;
+        transform: rotate(3deg);
+    }
+}
+@media (min-width: 1400px) {
+    /* wide screens have more margin, so the left note's label
+       gets a little more room and a slightly larger size; the
+       arrow itself stays at its natural 70x15 */
+    .proud-note {
+        width: 258px;
+    }
+    .proud-text {
+        width: 172px;
+        font-size: 25px;
+    }
+}
+/* ---- annotation arrows: one-time draw-in on scroll ----
+     Only the arrows animate, never the text. JS adds
+     .note-arrows-pending to #work up front (both arrow SVGs
+     clipped away: the left arrow from the right, the right arrows
+     from the left) and swaps it for .note-arrows-play when the
+     Experience section scrolls into view; the clip-path then wipes
+     open over .8s, the left arrow revealing left -> right (text
+     end to tip) and the right arrows right -> left (their shared
+     text end out to their tips). With no JS, or reduced motion, no
+     class is ever added and the arrows simply sit there drawn. */
+
