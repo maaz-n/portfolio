@@ -1,0 +1,274 @@
+"use client";
+
+/**
+ * SceneShader — Maaz's pixel scene with a time-of-day shader.
+ *
+ * - Base image: /images/scene.webp (optimized, ~97KB)
+ * - Grades itself to the visitor's local time: day / dusk / night, no toggle.
+ * - Day: slow sun rays through the window + drifting dust motes.
+ * - Night: dark blue room, glowing laptop screen, stars + fireflies outside.
+ * - Reduced motion / no WebGL: static image.
+ * - Pauses off-screen and when the tab is hidden.
+ *
+ * Usage: replace <Shader /> with <SceneShader /> in app/page.tsx
+ * (or wherever the old dither band was mounted).
+ */
+
+import { useEffect, useRef } from "react";
+
+const VERT = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}
+`;
+
+const FRAG = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uRes;      // canvas size px
+uniform vec2 uImg;      // image size px
+uniform float uTime;    // seconds
+uniform float uDay;     // 1 = full day, 0 = night
+uniform float uDusk;    // 0..1 dusk warmth
+uniform float uMotion;  // 1 = animate, 0 = static
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// cover-crop with the top ~10% of the picture always trimmed
+vec2 coverUv(vec2 uv) {
+  float ca = uRes.x / uRes.y;
+  float ia = uImg.x / uImg.y;
+  vec2 s = vec2(1.0);
+  if (ca > ia) s.y = ia / ca; else s.x = ca / ia;
+  vec2 o = (1.0 - s) * 0.5;
+  o.y = max(o.y, 0.10 * s.y); // trim excess sky/ceiling at top
+  o.y = min(o.y, 1.0 - s.y);
+  return uv * s + o;
+}
+
+void main() {
+  vec2 uv = coverUv(vUv);
+
+  // ---- subtle wind: masked pixel sway on foliage + curtains only ----
+  float gust = 0.55 + 0.45 * sin(uTime * 0.18) * sin(uTime * 0.07 + 1.7);
+  // foliage = green-dominant pixels outside only, so window frames,
+  // mullions and the bike never warp
+  vec3 baseCol = texture2D(uTex, uv).rgb;
+  float greenMask = smoothstep(0.02, 0.10, baseCol.g - max(baseCol.r, baseCol.b));
+  // hard-exclude the window mullions so their straight edges can never bend
+  float mullion = smoothstep(0.030, 0.012, abs(uv.x - 0.184))
+                + smoothstep(0.030, 0.012, abs(uv.x - 0.355));
+  float foliage = greenMask * smoothstep(0.44, 0.38, uv.x) * smoothstep(0.34, 0.50, uv.y)
+                * (1.0 - clamp(mullion, 0.0, 1.0));
+  float curtain = (smoothstep(0.09, 0.05, uv.x) + smoothstep(0.42, 0.45, uv.x) * smoothstep(0.52, 0.48, uv.x))
+                * smoothstep(0.95, 0.25, uv.y) * (1.0 - clamp(mullion, 0.0, 1.0));
+  float cloud = smoothstep(0.45, 0.35, uv.x) * smoothstep(0.72, 0.85, uv.y);
+  vec2 windUv = uv;
+  float sway = sin(uTime * 0.9 + uv.y * 22.0 + uv.x * 9.0)
+             + 0.6 * sin(uTime * 1.7 + uv.y * 38.0);
+  windUv.x += sway * 0.0011 * foliage * gust * uMotion;
+  windUv.x += sin(uTime * 0.7 + uv.y * 6.0) * 0.0009 * curtain * gust * uMotion;
+  windUv.x -= (0.5 + 0.5 * sin(uTime * 0.05)) * 0.004 * cloud * uMotion; // clouds drift, bounded
+
+  // keep the pixel chunk: quantise sampling grid
+  vec2 grid = vec2(360.0, 360.0 * uImg.y / uImg.x);
+  vec2 puv = (floor(windUv * grid) + 0.5) / grid;
+  vec3 col = texture2D(uTex, puv).rgb;
+
+  float night = 1.0 - uDay;
+
+  // ---- time-of-day grade ----
+  vec3 duskTint = vec3(1.08, 0.78, 0.58);
+  col = mix(col, col * duskTint, uDusk * 0.55);
+  vec3 nightCol = col * vec3(0.32, 0.38, 0.58);
+  col = mix(col, nightCol, night * 0.88);
+
+  // warm window/lamp glow at night (left-centre of frame)
+  float glow = exp(-length((uv - vec2(0.30, 0.55)) * vec2(1.4, 2.2)) * 3.0);
+  col += vec3(0.30, 0.18, 0.06) * glow * night;
+
+  // screen light spill at night
+  float spill = exp(-length((uv - vec2(0.75, 0.58)) * vec2(2.2, 3.2)) * 2.6);
+  col += vec3(0.10, 0.14, 0.20) * spill * night;
+
+  // ---- sun rays by day: soft slanted bands drifting through window ----
+  if (uDay > 0.02) {
+    float ray = sin((uv.x * 1.6 - uv.y * 2.6) * 9.0 + uTime * 0.25 * uMotion);
+    ray = smoothstep(0.55, 1.0, ray);
+    float windowMask = smoothstep(0.55, 0.30, uv.x) * smoothstep(0.05, 0.35, uv.y);
+    float breathe = 0.75 + 0.25 * sin(uTime * 0.4 * uMotion);
+    col += vec3(0.16, 0.12, 0.05) * ray * windowMask * uDay * breathe;
+  }
+
+  // ---- stars at night, outside the window (upper left) ----
+  if (night > 0.02) {
+    vec2 sp = floor(uv * vec2(220.0, 110.0));
+    float star = step(0.997, hash(sp));
+    float twinkle = 0.6 + 0.4 * sin(uTime * 2.0 + hash(sp + 9.0) * 40.0);
+    float skyMask = smoothstep(0.48, 0.30, uv.x) * smoothstep(0.55, 0.80, uv.y);
+    col += vec3(0.9, 0.95, 1.0) * star * twinkle * skyMask * night;
+  }
+
+  // ---- drifting pixel particles: dust by day, fireflies by night ----
+  for (int i = 0; i < 26; i++) {
+    float fi = float(i);
+    vec2 seed = vec2(hash(vec2(fi, 1.0)), hash(vec2(fi, 2.0)));
+    float speed = 0.008 + 0.014 * hash(vec2(fi, 3.0));
+    vec2 p = seed;
+    p.x = fract(p.x + uTime * speed * uMotion);
+    p.y += 0.03 * sin(uTime * (0.5 + hash(vec2(fi, 4.0))) * uMotion + fi * 2.7);
+    float d = length((uv - p) * vec2(1.0, 2.2));
+    float dot_ = smoothstep(0.006, 0.002, d);
+    float pulse = 0.55 + 0.45 * sin(uTime * 1.6 + fi * 3.1);
+    vec3 dust = vec3(0.35, 0.30, 0.18) * uDay;
+    vec3 firefly = vec3(0.45, 0.80, 0.25) * night * pulse * smoothstep(0.55, 0.35, uv.x);
+    col += dot_ * (dust + firefly) * 0.8;
+  }
+
+  // dissolve into the black page at the bottom edge
+  col *= smoothstep(0.0, 0.16, vUv.y);
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// local time -> day/dusk amounts
+function gradeForHour(h: number) {
+  // night until 5, dawn 5-7, day 7-17, dusk 17-19.5, night after
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  const day = clamp01((h - 5) / 2) * clamp01((19.5 - h) / 2.5);
+  const dusk =
+    Math.exp(-Math.pow(h - 6.2, 2) / 0.8) +
+    Math.exp(-Math.pow(h - 18.2, 2) / 0.8);
+  return { day, dusk: Math.min(1, dusk) };
+}
+
+export default function SceneShader() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const gl = canvas.getContext("webgl", { antialias: false });
+    if (!gl) return; // fallback <img> behind stays visible
+
+    const compile = (type: number, src: string) => {
+      const sh = gl.createShader(type)!;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return sh;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
+    const aPos = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uni = (n: string) => gl.getUniformLocation(prog, n);
+    const uRes = uni("uRes"),
+      uImg = uni("uImg"),
+      uTime = uni("uTime");
+    const uDay = uni("uDay"),
+      uDusk = uni("uDusk"),
+      uMotion = uni("uMotion");
+
+    const tex = gl.createTexture();
+    const img = new Image();
+    img.src = "/images/scene.webp";
+    let ready = false;
+    img.onload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.uniform2f(uImg, img.naturalWidth, img.naturalHeight);
+      ready = true;
+      canvas.style.opacity = "1"; // fade in over the fallback img
+      draw(0);
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let raf = 0;
+    let visible = true;
+    const start = performance.now();
+
+    function draw(now: number) {
+      if (!ready) return;
+      const d = new Date();
+      const hour = d.getHours() + d.getMinutes() / 60;
+      const { day, dusk } = gradeForHour(hour);
+      gl.uniform1f(uTime, (now - start) / 1000);
+      gl.uniform1f(uDay, day);
+      gl.uniform1f(uDusk, dusk);
+      gl.uniform1f(uMotion, reduce ? 0 : 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    function loop(now: number) {
+      draw(now);
+      if (!reduce && visible && !document.hidden)
+        raf = requestAnimationFrame(loop);
+    }
+    if (!reduce) raf = requestAnimationFrame(loop);
+
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !reduce) raf = requestAnimationFrame(loop);
+    });
+    io.observe(canvas);
+    const onVis = () => {
+      if (!document.hidden && visible && !reduce)
+        raf = requestAnimationFrame(loop);
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return (
+    <div className="scene-shader" aria-hidden="true">
+      {/* fallback / loading frame: same image, plain */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/scene.webp" alt="" />
+      <canvas ref={canvasRef} />
+    </div>
+  );
+}

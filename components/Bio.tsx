@@ -20,14 +20,17 @@ import {
 } from "@tabler/icons-react";
 import { cycleWords, links } from "@/lib/data";
 import { MotionButton } from "./Motion";
-import Shader from "./Shader";
+import SceneShader from "./SceneShader";
 
 function CycleChip() {
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (reduce) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % cycleWords.length), 2200);
+    const id = setInterval(
+      () => setIndex((i) => (i + 1) % cycleWords.length),
+      2200,
+    );
     return () => clearInterval(id);
   }, [reduce]);
   const word = cycleWords[index];
@@ -53,7 +56,7 @@ function CycleChip() {
 export default function Bio() {
   return (
     <section className="profile">
-      <Shader />
+      <SceneShader />
       <div className="avatar-row">
         <div className="avatar avatar--photo">
           <Image
@@ -78,15 +81,19 @@ export default function Bio() {
 
       <ul className="bio-points">
         <li>
-          I&apos;m a <span className="sr-only">developer, student, and philomath</span>
-          <CycleChip />. I bring your imagination to real-life, and things I just wanted to exist.
+          I&apos;m a{" "}
+          <span className="sr-only">developer, student, and philomath</span>
+          <CycleChip />. I bring your imagination to real-life, and things I
+          just wanted to exist.
         </li>
         <li>I have a bad habit of paying too much attention to detail.</li>
       </ul>
 
       <p className="currently-line">
         <span className="currently-pill">
-          <span className="currently-asterisk" aria-hidden="true">*</span>
+          <span className="currently-asterisk" aria-hidden="true">
+            *
+          </span>
           <span className="currently-label">Right now:</span>{" "}
           <span className="currently-project">building CampusCare, my FYP</span>
         </span>
@@ -96,7 +103,9 @@ export default function Bio() {
         <span className="meta-item">
           <IconMapPin size={15} /> Punjab, Pakistan
         </span>
-        <span className="meta-dot" aria-hidden="true">·</span>
+        <span className="meta-dot" aria-hidden="true">
+          ·
+        </span>
         <span className="meta-item">
           <IconSchool size={15} /> CS undergraduate
         </span>
@@ -107,13 +116,27 @@ export default function Bio() {
           <IconFileText size={14} /> Resume
         </MotionButton>
         <span className="icon-sep" aria-hidden="true" />
-        <MotionButton href={links.github} className="icon-btn icon-only" ariaLabel="GitHub" external>
+        <MotionButton
+          href={links.github}
+          className="icon-btn icon-only"
+          ariaLabel="GitHub"
+          external
+        >
           <IconBrandGithub size={18} />
         </MotionButton>
-        <MotionButton href={links.linkedin} className="icon-btn icon-only" ariaLabel="LinkedIn" external>
+        <MotionButton
+          href={links.linkedin}
+          className="icon-btn icon-only"
+          ariaLabel="LinkedIn"
+          external
+        >
           <IconBrandLinkedin size={18} />
         </MotionButton>
-        <MotionButton href={links.email} className="icon-btn icon-only" ariaLabel="Email">
+        <MotionButton
+          href={links.email}
+          className="icon-btn icon-only"
+          ariaLabel="Email"
+        >
           <IconMail size={18} />
         </MotionButton>
       </div>
