@@ -16,6 +16,8 @@
 
 import { useEffect, useRef } from "react";
 
+import * as SunCalc from "suncalc"
+
 const VERT = `
 attribute vec2 aPos;
 varying vec2 vUv;
@@ -138,15 +140,43 @@ void main() {
 }
 `;
 
-// local time -> day/dusk amounts
-function gradeForHour(h: number) {
-  // night until 5, dawn 5-7, day 7-17, dusk 17-19.5, night after
+// a few timezone -> coordinates entries, add as needed
+const TZ_COORDS: Record<string, [number, number]> = {
+  "Asia/Karachi": [33.74, 73.09],      // Attock/Islamabad area
+  "Asia/Dubai": [25.20, 55.27],
+  "Europe/London": [51.51, -0.13],
+  "America/New_York": [40.71, -74.01],
+  "America/Toronto": [43.65, -79.38],
+  "America/Los_Angeles": [34.05, -118.24],
+  // fallback if timezone unknown
+};
+
+function gradeNow() {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [lat, lng] = TZ_COORDS[tz] ?? [33.74, 73.09];
+  const now = new Date();
+  const t = SunCalc.getTimes(now, lat, lng);
+
+  const fallback = (h: number) => {
+    const d = new Date(now);
+    d.setHours(h, 0, 0, 0);
+    return d;
+  };
+
+  const mins = (d: Date) => d.getHours() * 60 + d.getMinutes();
+  const n = mins(now);
+  const sunrise = mins(t.sunrise ?? fallback(6));
+  const sunset = mins(t.sunset ?? fallback(18));
   const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-  const day = clamp01((h - 5) / 2) * clamp01((19.5 - h) / 2.5);
-  const dusk =
-    Math.exp(-Math.pow(h - 6.2, 2) / 0.8) +
-    Math.exp(-Math.pow(h - 18.2, 2) / 0.8);
-  return { day, dusk: Math.min(1, dusk) };
+
+  // day ramps up in the hour after sunrise, down in the hour before sunset
+  const day = clamp01((n - (sunrise - 30)) / 90) * clamp01(((sunset + 30) - n) / 90);
+  // dusk warmth peaks at sunrise and sunset
+  const dusk = Math.min(1,
+    Math.exp(-Math.pow(n - sunrise, 2) / 1800) +
+    Math.exp(-Math.pow(n - sunset, 2) / 1800));
+
+  return { day, dusk };
 }
 
 export default function SceneShader() {
@@ -228,9 +258,7 @@ export default function SceneShader() {
 
     function draw(now: number) {
       if (!ready) return;
-      const d = new Date();
-      const hour = d.getHours() + d.getMinutes() / 60;
-      const { day, dusk } = gradeForHour(hour);
+      const { day, dusk } = gradeNow();
       gl.uniform1f(uTime, (now - start) / 1000);
       gl.uniform1f(uDay, day);
       gl.uniform1f(uDusk, dusk);
