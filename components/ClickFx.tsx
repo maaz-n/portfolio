@@ -15,7 +15,9 @@ export default function ClickFx() {
     audio.preload = "auto";
     audio.volume = 0.4;
     audioRef.current = audio;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     let downAt = 0;
     let downX = 0;
     let downY = 0;
@@ -45,7 +47,7 @@ export default function ClickFx() {
           { transform: "translate(-50%,-50%) scale(.4)", opacity: 0.18 },
           { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
         ],
-        { duration: 420, easing: "cubic-bezier(.22,.61,.36,1)" }
+        { duration: 420, easing: "cubic-bezier(.22,.61,.36,1)" },
       ).onfinish = () => glow.remove();
 
       const ripple = document.createElement("span");
@@ -55,10 +57,10 @@ export default function ClickFx() {
       document.body.appendChild(ripple);
       ripple.animate(
         [
-          { transform: "translate(-50%,-50%) scale(.25)", opacity: 0.22 },
+          { transform: "translate(-50%,-50%) scale(.25)", opacity: 0.5 },
           { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
         ],
-        { duration: 520, easing: "cubic-bezier(.22,.61,.36,1)" }
+        { duration: 520, easing: "cubic-bezier(.22,.61,.36,1)" },
       ).onfinish = () => ripple.remove();
 
       const count = 4 + Math.floor(Math.random() * 2); // 4-5 particles
@@ -83,7 +85,10 @@ export default function ClickFx() {
               opacity: 0,
             },
           ],
-          { duration: 480 + Math.random() * 160, easing: "cubic-bezier(.22,.61,.36,1)" }
+          {
+            duration: 480 + Math.random() * 160,
+            easing: "cubic-bezier(.22,.61,.36,1)",
+          },
         ).onfinish = () => p.remove();
       }
     }
