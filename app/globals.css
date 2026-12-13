@@ -830,13 +830,15 @@ h1.name {
      more strongly than before: the text/icon colour, the border and
      the shadow all stay exactly at their resting values. */
 .profile .icon-btn,
-.connect-links .icon-btn {
+.connect-links .icon-btn,
+.connect-resume .icon-btn {
     background: linear-gradient(180deg, #2b2b2b 0%, #131313 100%);
     border-color: #3c3c3c;
     transition: background 0.25s ease;
 }
 .profile .icon-btn:hover,
-.connect-links .icon-btn:hover {
+.connect-links .icon-btn:hover,
+.connect-resume .icon-btn:hover {
     background: linear-gradient(180deg, #4d4d4d 0%, #242424 100%);
 }
 
@@ -1905,6 +1907,10 @@ a.proj-preview:hover {
     width: fit-content;
     max-width: 100%;
     margin: 14px auto 0;
+}
+
+.connect-sep {
+    margin-inline: 12px;
 }
 /* signature, lives in the footer's right-hand slot, where the live clock
      used to sit, scaled down to fit that spot */

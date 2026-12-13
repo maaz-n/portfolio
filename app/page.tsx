@@ -1,5 +1,6 @@
 import {
   IconBrandLinkedin,
+  IconBrandX,
   IconDownload,
   IconExternalLink,
   IconFileText,
@@ -37,9 +38,9 @@ export default function Home() {
   return (
     <>
       <ScrollFx />
-      <ClickFx/>
+      <ClickFx />
       <SmoothScroll />
-      <Topbar/>
+      <Topbar />
 
       <main className="col" id="top">
         <Reveal delay={0.1}>
@@ -49,15 +50,15 @@ export default function Home() {
         <Reveal delay={0.2}>
           <Experience />
         </Reveal>
-        <Line delay={0.25}/>
+        <Line delay={0.25} />
         <Reveal delay={0.3}>
           <ShippingRhythm />
         </Reveal>
-        <Line delay={0.35}/>
+        <Line delay={0.35} />
         <Reveal delay={0.4}>
           <Projects />
         </Reveal>
-        <Line delay={0.45}/>
+        <Line delay={0.45} />
         <Reveal delay={0.5}>
           <section id="uses">
             <h2 className="sec">
@@ -81,12 +82,20 @@ export default function Home() {
             </div>
           </section>
         </Reveal>
-        <Line delay={0.55}/>
+        <Line delay={0.55} />
         <Reveal delay={0.6}>
           <section id="connect">
-            <h2 className="sec">Let’s Connect</h2>
+            <div>
+              <h2 className="sec">Let’s Connect</h2>
+              <span className="icon-sep connect-sep" aria-hidden="true" />
+              <span className="connect-resume">
+                <MotionButton href={links.resume} download>
+                  <IconFileText size={14} /> Resume <IconDownload size={14} />
+                </MotionButton>
+              </span>
+            </div>
             <p className="sec-sub">
-              I’m open to remote roles and new builds. Email me or find me on LinkedIn and let's get started.
+              I’m open to remote roles and new builds. Email me or find me on my socials and let's get started.
             </p>
             <div className="connect-links">
               <MotionButton href={links.email}>
@@ -94,16 +103,17 @@ export default function Home() {
               </MotionButton>
               <span className="icon-sep" aria-hidden="true" />
               <MotionButton href={links.linkedin} external>
-                <IconBrandLinkedin size={14} /> LinkedIn <IconExternalLink size={14} />
+                <IconBrandLinkedin size={14} /> LinkedIn{" "}
+                <IconExternalLink size={14} />
               </MotionButton>
               <span className="icon-sep" aria-hidden="true" />
-              <MotionButton href={links.resume} download>
-                <IconFileText size={14} /> Resume <IconDownload size={14} />
+              <MotionButton href={links.x} external>
+                <IconBrandX size={14} /> X <IconExternalLink size={14} />
               </MotionButton>
             </div>
           </section>
         </Reveal>
-        <Line delay={0.65}/>
+        <Line delay={0.65} />
       </main>
       <Reveal delay={0.7}>
         <Footer />

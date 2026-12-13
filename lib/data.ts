@@ -12,6 +12,7 @@ export const SITE_URL = "https://maaz-n.vercel.app";
 export const links = {
   github: "https://github.com/maaz-n",
   linkedin: "https://www.linkedin.com/in/maaz-n/",
+  x: "https://x.com/maaz_nm",
   email: EMAIL_HREF,
   resume: RESUME_HREF,
 };
