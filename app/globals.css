@@ -264,3 +264,198 @@ section > * {
     margin-top: 0;
     margin-bottom: 0;
 }
+/* Dashed lines as the sections' own borders, not separate divider elements.
+     Each section is stretched to the full width of its parent (the centred column)
+     by pulling it 20px out on both sides, so its top and bottom borders run the
+     full width of the column, starting exactly at the left vertical guide line and
+     ending exactly at the right one. The 20px horizontal padding puts the section's
+     content back in line with the rest of the column. Adjacent sections stack with
+     a -1px top margin, so the bottom border of one section and the top border of
+     the next land on exactly the same line, a single dashed line between
+     sections, not two. */
+section:not(.profile) {
+    position: relative;
+    margin: -1px -20px 0;
+    padding: 26px 20px 30px;
+}
+/* The sections' dashed top/bottom lines are pseudo-elements, revealed
+     left → right by a clip-path. --draw-top / --draw-bottom are set from JS
+     on scroll, gated on the vertical guide lines: a border only starts
+     drawing once the side lines' drawn end has passed the border's height,
+     and it completes over a short run of further scroll. The -1px top
+     margin still stacks adjacent sections so neighbouring lines land on
+     the same row, one line, not two. */
+
+/* Only ONE horizontal line is ever drawn between two sections. Previously
+     every section drew BOTH its top and its bottom border, and adjacent
+     sections stack with a -1px margin so the bottom of one and the top of
+     the next land on exactly the same row, the two dashed lines painted
+     over each other, stacking their alpha and reading noticeably brighter
+     than the single vertical guide lines. Now every section draws only
+     its top border (the shared divider), and only the last section also
+     draws its bottom border, the line above the footer. Every horizontal
+     splitter is therefore a single 1px dashed line in exactly the same
+     --guide-line colour as the vertical lines. */
+
+/* The last section's bottom border is the line directly above the footer.
+     It carries no draw animation at all: scroll-driven progress could never
+     reach 100% for it (the page stops scrolling while the line is still
+     part-way up the viewport), so it is simply always fully drawn. */
+
+/* section title: plain text, no box, no border, no corner accents
+     behind it. Same font, size and colour as before; the title simply
+     sits at the section's left edge like the copy below it. */
+h2.sec {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin: 0;
+    display: inline-flex;
+    width: auto;
+    align-self: flex-start;
+    align-items: baseline;
+    gap: 10px;
+    position: relative;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+}
+h2.sec::before,
+h2.sec::after {
+    content: none;
+    display: none;
+}
+h2.sec .path {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--faint);
+    font-weight: 500;
+    letter-spacing: 0;
+}
+/* ---- section titles: plain text (no scramble, no box) ---- */
+h2.sec.reveal-pending {
+    background: transparent;
+    border-color: transparent;
+}
+h2.sec.reveal-pending::before,
+h2.sec.reveal-pending::after {
+    opacity: 0;
+}
+h2.sec.reveal-pending .scr-text,
+h2.sec.reveal-pending .path {
+    opacity: 0;
+}
+h2.sec.reveal-drawing {
+    background: transparent;
+    border-color: transparent;
+}
+h2.sec.reveal-drawing::before,
+h2.sec.reveal-drawing::after {
+    opacity: 0;
+}
+h2.sec.reveal-done::before,
+h2.sec.reveal-done::after {
+    opacity: 1;
+    transition: opacity 0.3s ease;
+}
+h2.sec .scr-text {
+    display: inline-block;
+    min-width: 0.5ch;
+    font-variant-numeric: tabular-nums;
+}
+h2.sec .scr-text.scrambling {
+    color: #a1a1aa;
+}
+/* drag-selection reveal: the whole rectangle grows out of the top-left
+     corner, right and bottom edges sweep across together, like a mouse
+     drag highlight box, instead of a line tracing the perimeter */
+h2.sec .draw-svg {
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    pointer-events: none;
+    overflow: visible;
+    z-index: 0;
+    clip-path: inset(0 100% 100% 0);
+    -webkit-clip-path: inset(0 100% 100% 0);
+}
+h2.sec .draw-svg .draw-fill {
+    fill: #171717;
+    opacity: 1;
+}
+h2.sec .draw-svg .draw-tint {
+    fill: rgba(255, 255, 255, 0.05);
+}
+h2.sec .draw-svg .draw-stroke {
+    fill: none;
+    stroke: #3a3a3f;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+h2.sec.reveal-drawing .draw-svg {
+    animation: draw-grow 0.55s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes draw-grow {
+    from {
+        clip-path: inset(0 100% 100% 0);
+        -webkit-clip-path: inset(0 100% 100% 0);
+    }
+    to {
+        clip-path: inset(-4% -4% -4% -4%);
+        -webkit-clip-path: inset(-4% -4% -4% -4%);
+    }
+}
+h2.sec > * {
+    position: relative;
+    z-index: 1;
+}
+/* subtitle and body: plain again, no boxes around them */
+.sec-sub {
+    color: var(--muted);
+    font-size: 13.5px;
+    margin: 0;
+    line-height: 1.6;
+}
+.sec-body {
+    position: relative;
+}
+.sec-body .proj:last-child {
+    margin-bottom: 0;
+}
+.sec-group-label {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+    margin: 2px 0 0;
+    padding: 0 2px;
+}
+.sec-group-label ~ .sec-group-label {
+    margin-top: 15px;
+    padding-top: 13px;
+    border-top: 1px dashed #2c2c30;
+}
+
+/* generic card with hover glow */
+.dashed {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease,
+        background 0.25s ease;
+}
+.dashed:hover {
+    border-color: var(--line-hover);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 10px 34px rgba(255, 255, 255, 0.035);
+}
+
+/* ---- green dithering shader, upper bio ----
