@@ -1490,3 +1490,151 @@ a.proj-preview:hover {
     display: flex;
     flex-direction: column;
 }
+/* grid view: same rows become cards, screenshot full-width on top */
+.projects-wrap[data-view="grid"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 5px;
+}
+.projects-wrap[data-view="grid"] .smaller-line {
+    order: 4;
+}
+.projects-wrap[data-view="grid"] .proj {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--card);
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+.projects-wrap[data-view="grid"] .proj:hover {
+    border-color: var(--line-hover);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        0 10px 34px rgba(255, 255, 255, 0.035);
+}
+/* featured card (SmilePerks, middle of the 3-up row): a subtle beam of
+     light travelling around the border — a conic-gradient segment masked
+     to a 1.5px ring, its angle animated via the registered --beam-angle
+     custom property. Grid view only; in list view the card is a plain
+     row and this rule never applies. */
+@property --beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+.projects-wrap[data-view="grid"] .proj--featured {
+    position: relative;
+    border-color: rgba(124, 188, 84, 0.3);
+    background:
+        linear-gradient(
+            180deg,
+            rgba(124, 188, 84, 0.05),
+            rgba(124, 188, 84, 0) 45%
+        ),
+        var(--card);
+    box-shadow: 0 0 26px rgba(124, 188, 84, 0.06);
+}
+.projects-wrap[data-view="grid"] .proj--featured:hover {
+    border-color: rgba(124, 188, 84, 0.45);
+}
+.projects-wrap[data-view="grid"] .proj--featured::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+        from var(--beam-angle),
+        transparent 0deg,
+        transparent 55deg,
+        rgba(183, 227, 137, 0.9) 85deg,
+        rgba(124, 188, 84, 0.35) 115deg,
+        transparent 155deg,
+        transparent 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: beam-spin 5s linear infinite;
+}
+@keyframes beam-spin {
+    to {
+        --beam-angle: 360deg;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .projects-wrap[data-view="grid"] .proj--featured::before {
+        animation: none;
+    }
+}
+/* grid view: the preview sits flush at the top of the card and spans
+     its full width edge to edge, no padding around it, no own border
+     or radius (the card's overflow:hidden clips its top corners) */
+.projects-wrap[data-view="grid"] .proj-preview {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #1e1e1e;
+    border-radius: 0;
+}
+/* grid view: one symmetric structure for every card. The head is
+     dissolved (display:contents) so title, date, description, tech and
+     links become direct flex items of the content column and can be
+     ordered into identical slots: title, date under it, description,
+     then the tech block and the links footer pinned to the bottom of
+     the card (margin-top:auto on the tech label, or on the links for
+     the card that has no tech block), so all three cards in the row share
+     the same top alignment and the same bottom edge. */
+.projects-wrap[data-view="grid"] .proj-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 15px 15px;
+    margin-top: 0;
+}
+.projects-wrap[data-view="grid"] .proj-head {
+    display: contents;
+}
+.projects-wrap[data-view="grid"] .proj-head h3 {
+    order: 1;
+}
+.projects-wrap[data-view="grid"] .proj-head .when {
+    order: 2;
+    margin-top: 3px;
+}
+.projects-wrap[data-view="grid"] .proj-content > p:not(.chips-label) {
+    order: 3;
+    margin-top: 8px;
+}
+.projects-wrap[data-view="grid"] .mini-list {
+    order: 3;
+    margin-top: 10px;
+}
+.projects-wrap[data-view="grid"] .tech-block {
+    order: 4;
+    margin-top: auto;
+    padding-top: 15px;
+}
+.projects-wrap[data-view="grid"] .chips {
+    margin-top: 8px;
+}
+.projects-wrap[data-view="grid"] .proj-links {
+    order: 5;
+    flex-wrap: wrap;
+    margin-left: 0;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed #222226;
+}
