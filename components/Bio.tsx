@@ -13,6 +13,8 @@ import { useEffect, useState } from "react";
 import {
   IconBrandGithub,
   IconBrandLinkedin,
+  IconBrandX,
+  IconDownload,
   IconFileText,
   IconMail,
   IconMapPin,
@@ -112,7 +114,7 @@ export default function Bio() {
 
       <div className="icon-row">
         <MotionButton href={links.resume} download>
-          <IconFileText size={14} /> Resume
+          <IconFileText size={14} /> Resume <IconDownload size={14} />
         </MotionButton>
         <span className="icon-sep" aria-hidden="true" />
         <MotionButton
@@ -122,6 +124,14 @@ export default function Bio() {
           external
         >
           <IconBrandGithub size={18} />
+        </MotionButton>
+        <MotionButton
+          href={links.x}
+          className="icon-btn icon-only"
+          ariaLabel="X"
+          external
+        >
+          <IconBrandX size={18} />
         </MotionButton>
         <MotionButton
           href={links.linkedin}
