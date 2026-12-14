@@ -7,18 +7,11 @@ export default function Topbar() {
         <a href="#top" className="brand">
           maaz
         </a>
-        <nav aria-label="Main">
-          <a href="#top" className="nav-home">
-            Home
-          </a>
+        <nav>
+          <a href="#work">Experience</a>
           <a href="#projects">Projects</a>
           <a href="#uses">Setup</a>
-          <a href={links.resume} download>
-            Resume
-          </a>
-          <a href="#connect" className="nav-support">
-            Support
-          </a>
+          <a href="#connect">Connect</a>
         </nav>
       </div>
     </header>
