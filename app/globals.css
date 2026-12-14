@@ -2606,3 +2606,9 @@ body::after {
         );
     }
 }
+
+footer::after {
+    left: 0;
+    width: 100%;
+    transform: none;
+}
