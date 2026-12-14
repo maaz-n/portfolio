@@ -1927,9 +1927,16 @@ a.proj-preview:hover {
     height: auto;
     overflow: visible;
 }
+.foot-sig svg {
+    display: block;
+    width: 68px;
+    height: auto;
+    overflow: visible;
+    opacity: 0.72;
+}
 .foot-sig .sig-path {
     fill: none;
-    stroke: rgba(212, 212, 216, 0.72);
+    stroke: #d4d4d8;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -1937,6 +1944,7 @@ a.proj-preview:hover {
 .foot-sig.sig-pending .sig-path {
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
+    opacity: 0;
 }
 /* The signature's paths are supplied pre-separated by the user and draw
      in the EXACT order they appear in the SVG markup (sig-s1 first, sig-s24
@@ -1952,14 +1960,17 @@ a.proj-preview:hover {
 @keyframes sigDraw {
     from {
         stroke-dashoffset: 1000;
+        opacity: 1;
     }
     to {
         stroke-dashoffset: 0;
+        opacity: 1;
     }
 }
 .foot-sig.sig-play .sig-path {
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
+    opacity: 0;
     animation-name: sigDraw;
     animation-timing-function: linear;
     animation-fill-mode: forwards;
