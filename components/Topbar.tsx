@@ -3,20 +3,22 @@ import { Reveal } from "./Motion";
 
 export default function Topbar() {
   return (
-    <Reveal delay={0}>
-      <header className="topbar">
-        <div className="topbar-in">
+    <header className="topbar">
+      <div className="topbar-in">
+        <Reveal delay={0}>
           <a href="#top" className="brand">
             maaz
           </a>
+        </Reveal>
+        <Reveal delay={0}>
           <nav>
             <a href="#work">Experience</a>
             <a href="#projects">Projects</a>
             <a href="#uses">Setup</a>
             <a href="#connect">Connect</a>
           </nav>
-        </div>
-      </header>
-    </Reveal>
+        </Reveal>
+      </div>
+    </header>
   );
 }

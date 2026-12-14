@@ -637,6 +637,7 @@ h1.name {
 .cycle-chip {
     display: inline-grid;
     grid-template-areas: "word";
+    grid-template-columns: max-content;
     vertical-align: baseline;
     background: #1b1b1f;
     border: 1px solid #2c2c30;
@@ -2573,4 +2574,105 @@ footer::after {
     left: 0;
     width: 100%;
     transform: none;
+}
+
+/* ---- navbar frame draw sequence ---- */
+:root {
+    --frame-side-delay: 0.1s;
+    --frame-side-dur: 0.38s;
+    --frame-bottom-delay: 0.46s;
+    --frame-bottom-dur: 0.58s;
+}
+
+/* side borders: draw down from both top corners */
+.topbar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 50%;
+    width: min(720px, 100%);
+    transform: translateX(-50%);
+    border-left: 1px dashed var(--guide-line);
+    border-right: 1px dashed var(--guide-line);
+    pointer-events: none;
+    clip-path: inset(0 0 100% 0);
+    animation: frameSides var(--frame-side-dur)
+        cubic-bezier(0.22, 0.61, 0.36, 1) var(--frame-side-delay) forwards;
+}
+@keyframes frameSides {
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+/* bottom border: two halves sweep in and meet in the middle */
+.topbar::after {
+    display: none;
+}
+.topbar-in {
+    position: relative;
+}
+.topbar-in::before,
+.topbar-in::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: 50%;
+    height: 0;
+    border-bottom: 1px dashed var(--guide-line);
+    pointer-events: none;
+}
+.topbar-in::before {
+    left: 0;
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: frameBottom var(--frame-bottom-dur) ease-in-out
+        var(--frame-bottom-delay) forwards;
+}
+.topbar-in::after {
+    right: 0;
+    transform-origin: right;
+    transform: scaleX(0);
+    animation: frameBottom var(--frame-bottom-dur) ease-in-out
+        var(--frame-bottom-delay) forwards;
+}
+@keyframes frameBottom {
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* vertical lines wait for the frame, then draw */
+body::before,
+body::after {
+    animation-delay: 1.04s;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 262px,
+        rgba(0, 0, 0, 0.35) 310px,
+        rgba(0, 0, 0, 0.75) 350px,
+        #000 386px
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 262px,
+        rgba(0, 0, 0, 0.35) 310px,
+        rgba(0, 0, 0, 0.75) 350px,
+        #000 386px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topbar::before {
+        clip-path: none;
+        animation: none;
+    }
+    .topbar-in::before,
+    .topbar-in::after {
+        transform: none;
+        animation: none;
+    }
 }
