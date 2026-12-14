@@ -44,8 +44,8 @@ float hash(vec2 p) {
 
 // cover-crop with the top ~10% of the picture always trimmed
 vec2 coverUv(vec2 uv) {
-  float ca = uRes.x / uRes.y;
-  float ia = uImg.x / uImg.y;
+float ca = max(uRes.x / uRes.y, 2.7); // never show more than desktop crop
+float ia = uImg.x / uImg.y;
   vec2 s = vec2(1.0);
   if (ca > ia) s.y = ia / ca; else s.x = ca / ia;
   vec2 o = (1.0 - s) * 0.5;
@@ -56,6 +56,9 @@ vec2 coverUv(vec2 uv) {
 
 void main() {
   vec2 uv = coverUv(vUv);
+  float imgAspect = 2.332;
+  vec2 tc = vec2(uv.x, 1.0 - uv.y);
+  vec2 ap = vec2(uv.x * imgAspect, uv.y);
 
   // ---- subtle wind: masked pixel sway on foliage + curtains only ----
   float gust = 0.55 + 0.45 * sin(uTime * 0.18) * sin(uTime * 0.07 + 1.7);
@@ -79,25 +82,54 @@ void main() {
   windUv.x -= (0.5 + 0.5 * sin(uTime * 0.05)) * 0.004 * cloud * uMotion; // clouds drift, bounded
 
   // keep the pixel chunk: quantise sampling grid
-  vec2 grid = vec2(360.0, 360.0 * uImg.y / uImg.x);
+  vec2 grid = vec2(420.0, 360.0 * uImg.y / uImg.x);
   vec2 puv = (floor(windUv * grid) + 0.5) / grid;
   vec3 col = texture2D(uTex, puv).rgb;
 
   float night = 1.0 - uDay;
 
-  // ---- time-of-day grade ----
-  vec3 duskTint = vec3(1.08, 0.78, 0.58);
-  col = mix(col, col * duskTint, uDusk * 0.55);
-  vec3 nightCol = col * vec3(0.32, 0.38, 0.58);
-  col = mix(col, nightCol, night * 0.88);
+  // grade, exact Space values at full night
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  vec3 nightCol = mix(vec3(lum), col, 0.70);
+  nightCol *= vec3(0.50, 0.62, 1.12) * 0.38;
+  nightCol = (nightCol - 0.5) * 1.06 + 0.5;
+  col = mix(col, nightCol, night);
+  col = mix(col, col * vec3(1.10, 0.76, 0.54), uDusk * 0.6 * uDay);
 
-  // warm window/lamp glow at night (left-centre of frame)
-  float glow = exp(-length((uv - vec2(0.30, 0.55)) * vec2(1.4, 2.2)) * 3.0);
-  col += vec3(0.30, 0.18, 0.06) * glow * night;
+  // window rectangle
+  float win = smoothstep(0.055, 0.085, tc.x) * smoothstep(0.455, 0.435, tc.x)
+            * smoothstep(0.90, 0.82, tc.y);
 
-  // screen light spill at night
-  float spill = exp(-length((uv - vec2(0.75, 0.58)) * vec2(2.2, 3.2)) * 2.6);
-  col += vec3(0.10, 0.14, 0.20) * spill * night;
+  // moonlight + lamp
+  col = mix(col, col * vec3(0.72, 0.84, 1.30), win * night * 0.55);
+  float lampD = distance(ap, vec2(0.88 * imgAspect, 0.92));
+  col += vec3(1.0, 0.60, 0.28) * exp(-lampD * lampD * 2.6) * 0.10 * night;
+
+  // stars, colour-masked to real sky
+  float sky = win * smoothstep(0.40, 0.24, tc.y)
+            * smoothstep(0.02, 0.12, baseCol.b - baseCol.r)
+            * smoothstep(0.35, 0.60, baseCol.b);
+  vec2 spCell = floor(vec2(tc.x * 230.0, tc.y * 230.0));
+  float sh = hash(spCell);
+  float star = step(0.992, sh) * sky * night;
+  float twinkle = mix(0.8, 0.55 + 0.45 * sin(uTime * 2.0 + sh * 40.0), uMotion);
+  col += vec3(0.90, 0.95, 1.0) * star * twinkle;
+
+  // crescent moon + halo, exact Space values
+  vec2 moonAp = floor(ap * 180.0) / 180.0;
+  vec2 moonC = vec2(0.285 * imgAspect, 0.81);
+  float md = distance(moonAp, moonC);
+  float disc = step(md, 0.044);
+  float bite = step(distance(moonAp, moonC + vec2(0.024, 0.013)), 0.039);
+  float crescent = disc * (1.0 - bite);
+  float halo = exp(-md * md * 80.0) * 0.30;
+  col += (vec3(0.93, 0.96, 1.05) * crescent * 1.05 + vec3(0.55, 0.65, 0.95) * halo)
+       * night * smoothstep(0.46, 0.44, tc.x);
+
+  // laptop glow
+  float flicker = 1.0 + (0.93 + 0.07 * sin(uTime * 7.3) * sin(uTime * 3.1 + 1.7) - 1.0) * uMotion;
+  float glowD = distance(ap, vec2(0.747 * imgAspect, 0.575));
+  col += vec3(0.42, 0.60, 1.0) * exp(-glowD * glowD * 13.0) * 0.20 * night * flicker;
 
   // ---- sun rays by day: soft slanted bands drifting through window ----
   if (uDay > 0.02) {
@@ -110,28 +142,45 @@ void main() {
 
   // ---- stars at night, outside the window (upper left) ----
   if (night > 0.02) {
-    vec2 sp = floor(uv * vec2(220.0, 110.0));
-    float star = step(0.997, hash(sp));
-    float twinkle = 0.6 + 0.4 * sin(uTime * 2.0 + hash(sp + 9.0) * 40.0);
-    float skyMask = smoothstep(0.48, 0.30, uv.x) * smoothstep(0.55, 0.80, uv.y);
-    col += vec3(0.9, 0.95, 1.0) * star * twinkle * skyMask * night;
+    vec2 sp = floor(uv * vec2(230.0, 115.0));
+    float sh = hash(sp + vec2(37.0, 91.0));
+    float star = step(0.994, sh);
+    float twinkle = 0.6 + 0.4 * sin(uTime * (1.5 + sh * 3.0) + sh * 40.0);
+    float sky = smoothstep(0.42, 0.34, uv.x)
+              * smoothstep(0.68, 0.82, uv.y)
+              * smoothstep(0.02, 0.10, baseCol.b - baseCol.r);
+    col += vec3(0.85, 0.90, 1.0) * star * twinkle * sky * night;
   }
 
   // ---- drifting pixel particles: dust by day, fireflies by night ----
-  for (int i = 0; i < 26; i++) {
+  vec3 pCol = vec3(0.0);
+  for (int i = 0; i < 24; i++) {
     float fi = float(i);
-    vec2 seed = vec2(hash(vec2(fi, 1.0)), hash(vec2(fi, 2.0)));
-    float speed = 0.008 + 0.014 * hash(vec2(fi, 3.0));
-    vec2 p = seed;
-    p.x = fract(p.x + uTime * speed * uMotion);
-    p.y += 0.03 * sin(uTime * (0.5 + hash(vec2(fi, 4.0))) * uMotion + fi * 2.7);
-    float d = length((uv - p) * vec2(1.0, 2.2));
-    float dot_ = smoothstep(0.006, 0.002, d);
-    float pulse = 0.55 + 0.45 * sin(uTime * 1.6 + fi * 3.1);
-    vec3 dust = vec3(0.35, 0.30, 0.18) * uDay;
-    vec3 firefly = vec3(0.45, 0.80, 0.25) * night * pulse * smoothstep(0.55, 0.35, uv.x);
-    col += dot_ * (dust + firefly) * 0.8;
+    float h1 = hash(vec2(fi, 1.7));
+    float h2 = hash(vec2(fi, 4.3));
+    float h3 = hash(vec2(fi, 8.9));
+    float h4 = hash(vec2(fi, 13.1));
+    float indoor = step(11.5, fi);
+    vec2 base = mix(vec2(0.10 + 0.30 * h1, 0.16 + 0.50 * h2),
+                    vec2(0.46 + 0.22 * h1, 0.22 + 0.38 * h2), indoor);
+    float spd = 0.25 + 0.45 * h3;
+    vec2 pos = base + vec2(sin(uTime * spd + h4 * 40.0) * 0.014
+                         + sin(uTime * 0.11 + h1 * 40.0) * 0.016,
+                           cos(uTime * spd * 0.8 + h2 * 40.0) * 0.016
+                         + sin(uTime * 0.07 + h3 * 40.0) * 0.012);
+    pos += vec2(sin(uTime * 6.0 + h4 * 80.0), cos(uTime * 5.3 + h1 * 80.0))
+         * 0.0012 * (1.0 - indoor);
+    vec2 pd = (tc - pos) * vec2(imgAspect, 1.0);
+    float pd2 = dot(pd, pd);
+    float pulse = 0.30 + 0.70 * pow(0.5 + 0.5 * sin(uTime * (0.7 + 1.1 * h3) + h4 * 40.0), 2.0);
+    float amp = mix(0.15 * (0.5 + 0.5 * pulse),
+                    mix(0.55, 0.16, indoor) * pulse, night);
+    vec3 pc = mix(vec3(1.0, 0.94, 0.78),
+                  mix(vec3(0.72, 1.0, 0.42), vec3(1.0, 0.85, 0.60), indoor), night);
+    float g = exp(-pd2 * 26000.0) + 0.35 * exp(-pd2 * 3200.0);
+    pCol += pc * g * amp;
   }
+  col += pCol * uMotion;
 
   // dissolve into the black page at the bottom edge
   col *= smoothstep(0.0, 0.16, vUv.y);
