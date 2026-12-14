@@ -2549,3 +2549,51 @@ section[id] {
         height: clamp(140px, 34vw, 185px);
     }
 }
+
+body::before,
+body::after {
+    z-index: 60;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 51px,
+        transparent 51px,
+        transparent 262px,
+        rgba(0, 0, 0, 0.35) 310px,
+        rgba(0, 0, 0, 0.75) 350px,
+        #000 386px
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 51px,
+        transparent 51px,
+        transparent 262px,
+        rgba(0, 0, 0, 0.35) 310px,
+        rgba(0, 0, 0, 0.75) 350px,
+        #000 386px
+    );
+}
+@media (max-width: 640px) {
+    body::before,
+    body::after {
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            #000 0,
+            #000 51px,
+            transparent 51px,
+            transparent 190px,
+            rgba(0, 0, 0, 0.4) 235px,
+            #000 285px
+        );
+        mask-image: linear-gradient(
+            to bottom,
+            #000 0,
+            #000 51px,
+            transparent 51px,
+            transparent 190px,
+            rgba(0, 0, 0, 0.4) 235px,
+            #000 285px
+        );
+    }
+}
