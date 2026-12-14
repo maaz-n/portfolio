@@ -102,7 +102,7 @@ export default function Bio() {
 
       <div className="meta-line">
         <span className="meta-item">
-          <IconMapPin size={15} /> Punjab, Pakistan
+          <IconMapPin size={15} /> Islamabad, Pakistan
         </span>
         <span className="meta-dot" aria-hidden="true">
           ·
