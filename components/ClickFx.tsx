@@ -44,10 +44,10 @@ export default function ClickFx() {
       document.body.appendChild(glow);
       glow.animate(
         [
-          { transform: "translate(-50%,-50%) scale(.4)", opacity: 0.18 },
-          { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
+          { transform: "translate(-50%,-50%) scale(.4)", opacity: 0.4 },
+          { transform: "translate(-50%,-50%) scale(1.1)", opacity: 0 },
         ],
-        { duration: 420, easing: "cubic-bezier(.22,.61,.36,1)" },
+        { duration: 480, easing: "cubic-bezier(.22,.61,.36,1)" },
       ).onfinish = () => glow.remove();
 
       const ripple = document.createElement("span");
@@ -57,36 +57,49 @@ export default function ClickFx() {
       document.body.appendChild(ripple);
       ripple.animate(
         [
-          { transform: "translate(-50%,-50%) scale(.25)", opacity: 0.5 },
-          { transform: "translate(-50%,-50%) scale(1)", opacity: 0 },
+          {
+            transform: "translate(-50%,-50%) scale(.2)",
+            opacity: 0.58,
+            offset: 0,
+          },
+          {
+            transform: "translate(-50%,-50%) scale(.85)",
+            opacity: 0.32,
+            offset: 0.55,
+          },
+          {
+            transform: "translate(-50%,-50%) scale(1.25)",
+            opacity: 0,
+            offset: 1,
+          },
         ],
-        { duration: 520, easing: "cubic-bezier(.22,.61,.36,1)" },
+        { duration: 620, easing: "cubic-bezier(.22,.61,.36,1)" },
       ).onfinish = () => ripple.remove();
 
-      const count = 4 + Math.floor(Math.random() * 2); // 4-5 particles
+      const count = 5 + Math.floor(Math.random() * 3); // 5-7 particles
       for (let i = 0; i < count; i++) {
         const p = document.createElement("span");
         p.className = "click-particle";
-        const size = 2 + Math.random() * 1.5;
+        const size = 2.5 + Math.random() * 2;
         p.style.width = `${size}px`;
         p.style.height = `${size}px`;
         p.style.left = `${x}px`;
         p.style.top = `${y}px`;
         document.body.appendChild(p);
         const angle = Math.random() * Math.PI * 2;
-        const dist = 10 + Math.random() * 12; // 10-22px
+        const dist = 12 + Math.random() * 16; // 12-28px
         const dx = Math.cos(angle) * dist;
         const dy = Math.sin(angle) * dist;
         p.animate(
           [
-            { transform: "translate(-50%,-50%)", opacity: 0.55 },
+            { transform: "translate(-50%,-50%)", opacity: 0.85 },
             {
               transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`,
               opacity: 0,
             },
           ],
           {
-            duration: 480 + Math.random() * 160,
+            duration: 500 + Math.random() * 200,
             easing: "cubic-bezier(.22,.61,.36,1)",
           },
         ).onfinish = () => p.remove();

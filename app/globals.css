@@ -2480,12 +2480,12 @@ section[id] {
 /* ---- site-wide click ripple ---- */
 .click-glow {
     position: fixed;
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        rgba(255, 255, 255, 0.9) 0%,
+        rgba(255, 255, 255, 0.95) 0%,
         rgba(255, 255, 255, 0) 70%
     );
     pointer-events: none;
@@ -2493,13 +2493,13 @@ section[id] {
 }
 .click-ripple {
     position: fixed;
-    width: 46px;
-    height: 46px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
     background: radial-gradient(
         circle,
-        rgba(255, 255, 255, 0) 55%,
-        rgba(255, 255, 255, 0.85) 78%,
+        rgba(255, 255, 255, 0) 60%,
+        rgba(255, 255, 255, 0.85) 80%,
         rgba(255, 255, 255, 0) 100%
     );
     pointer-events: none;
