@@ -2176,6 +2176,12 @@ footer time {
     h1.name {
         font-size: 33px;
     }
+    /* the handle line is ~210px at 11.5px; next to a 128px avatar it
+       barely overflows on phones, so scale it just enough to stay on
+       one line (full size returns above 560px) */
+    .handle {
+        font-size: clamp(9px, 2.7vw, 11.5px);
+    }
     .topbar nav {
         flex-wrap: nowrap;
     }
@@ -2191,6 +2197,13 @@ footer time {
     }
     .avatar-row {
         gap: 12px;
+    }
+}
+/* hold the handle to a single line wherever the clamped size above can
+   fit it (below ~350px the box gets too narrow and wrapping is safer) */
+@media (min-width: 350px) and (max-width: 560px) {
+    .handle {
+        white-space: nowrap;
     }
 }
 @media (prefers-reduced-motion: reduce) {
