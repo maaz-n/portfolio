@@ -125,6 +125,7 @@ export default function Bio() {
             width={128}
             height={128}
             priority
+            draggable={false}
           />
         </div>
         <div>

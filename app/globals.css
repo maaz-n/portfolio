@@ -560,6 +560,7 @@ h2.sec > * {
     gap: 16px;
 }
 .avatar {
+    position: relative;
     width: 128px;
     height: 128px;
     flex: 0 0 128px;
@@ -571,6 +572,18 @@ h2.sec > * {
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    /* the portrait is decoration: no selecting it, no iOS save sheet */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+/* transparent shield so pointer events land on the box, not the <img>:
+   stops the drag ghost and the Android long-press "download image" menu */
+.avatar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 11px;
 }
 .avatar .mn {
     font-family: var(--font-serif);
@@ -589,6 +602,7 @@ h2.sec > * {
     display: block;
     object-fit: cover;
     border-radius: 11px;
+    -webkit-user-drag: none;
 }
 .greeting {
     margin: 0 0 1px;
