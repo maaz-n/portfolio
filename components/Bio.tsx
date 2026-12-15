@@ -38,7 +38,13 @@ function CycleChip() {
   const word = cycleWords[index];
   return (
     <span className="cycle-chip" aria-hidden="true">
-      <span className="cycle-sizer">philomath</span>
+      {/* One hidden sizer per word: the grid cell is max-content, so it
+          always sizes to the widest word and the chip never resizes. */}
+      {cycleWords.map((w) => (
+        <span key={w} className="cycle-sizer">
+          {w}
+        </span>
+      ))}
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={word}
