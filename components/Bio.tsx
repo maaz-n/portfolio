@@ -9,18 +9,19 @@
  */
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconBrandGithub,
   IconBrandLinkedin,
   IconBrandX,
+  IconCheck,
   IconDownload,
   IconFileText,
   IconMail,
   IconMapPin,
   IconSchool,
 } from "@tabler/icons-react";
-import { cycleWords, links } from "@/lib/data";
+import { cycleWords, EMAIL, links } from "@/lib/data";
 import { MotionButton } from "./Motion";
 import SceneShader from "./SceneShader";
 
@@ -61,7 +62,58 @@ function CycleChip() {
   );
 }
 
+/** Copy text with a fallback for browsers/contexts without the async clipboard. */
+function legacyCopy(text: string) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.top = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
+
 export default function Bio() {
+  const reduce = useReducedMotion();
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
+  async function copyEmail() {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(EMAIL);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) ok = legacyCopy(EMAIL);
+    if (!ok) {
+      // last resort: let the mail client handle it
+      window.location.href = links.email;
+      return;
+    }
+    setCopied(true);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 1600);
+  }
+
   return (
     <section className="profile">
       <SceneShader />
@@ -147,13 +199,21 @@ export default function Bio() {
         >
           <IconBrandLinkedin size={18} />
         </MotionButton>
-        <MotionButton
-          href={links.email}
+        <motion.button
+          type="button"
           className="icon-btn icon-only"
-          ariaLabel="Email"
+          aria-label={copied ? "Email address copied" : "Copy email address"}
+          title={copied ? "Copied" : `Copy ${EMAIL}`}
+          onClick={copyEmail}
+          whileHover={reduce ? undefined : { y: -1 }}
+          whileTap={reduce ? undefined : { scale: 0.97 }}
+          transition={{ type: "spring", stiffness: 500, damping: 30 }}
         >
-          <IconMail size={18} />
-        </MotionButton>
+          {copied ? <IconCheck size={18} /> : <IconMail size={18} />}
+        </motion.button>
+        <span className="sr-only" role="status" aria-live="polite">
+          {copied ? "Email address copied to clipboard" : ""}
+        </span>
       </div>
     </section>
   );

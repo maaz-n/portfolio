@@ -786,6 +786,7 @@ h1.name {
     font-weight: 500;
     color: #c6c6cd;
     background: var(--card);
+    cursor: pointer;
     transition: background 0.25s ease;
 }
 .icon-btn:hover {
