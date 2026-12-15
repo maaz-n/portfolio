@@ -345,7 +345,7 @@ export default function SceneShader() {
     <div className="scene-shader" aria-hidden="true">
       {/* fallback / loading frame: same image, plain */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/scene.webp" alt="" />
+      <img src="/images/scene.webp" alt="" draggable={false} />
       <canvas ref={canvasRef} />
     </div>
   );

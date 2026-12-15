@@ -2535,6 +2535,16 @@ section[id] {
     background: #000;
     margin-left: -20px;
     margin-right: -20px;
+    /* decorative artwork: no selecting it, no long-press save sheet */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+/* transparent shield so drags and long-presses land on the band, not the art */
+.scene-shader::after {
+    content: "";
+    position: absolute;
+    inset: 0;
 }
 .scene-shader img,
 .scene-shader canvas {
@@ -2544,6 +2554,7 @@ section[id] {
     height: 100%;
     object-fit: cover;
     object-position: 50% 37%;
+    -webkit-user-drag: none;
 }
 .scene-shader canvas {
     opacity: 0;
