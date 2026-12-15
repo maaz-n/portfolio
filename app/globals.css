@@ -2184,6 +2184,8 @@ footer time {
     }
     .topbar nav {
         flex-wrap: nowrap;
+        justify-content: space-around;
+        width: 100%;
     }
     .topbar nav a {
         padding: 8px 7px;
@@ -2191,9 +2193,12 @@ footer time {
         min-height: 36px;
         white-space: nowrap;
     }
-    .topbar nav a.nav-home,
-    .topbar nav a.nav-support {
+    /* on phones the brand is dropped and the four links share the bar */
+    .brand-wrap {
         display: none;
+    }
+    .nav-wrap {
+        flex: 1 1 auto;
     }
     .avatar-row {
         gap: 12px;
